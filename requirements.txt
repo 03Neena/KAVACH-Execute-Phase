@@ -1,0 +1,21 @@
+# KAVACH — Python Dependencies
+# Execute Phase of MAPE-K Self-Adaptive Security Framework
+# Author: Neena Tom | University of Adelaide
+
+# Core HTTP library for NVD API calls
+requests>=2.32.0
+
+# Data manipulation for results processing
+pandas>=2.2.0
+
+# Progress bar for long-running NVD enrichment loops
+tqdm>=4.67.0
+
+# Environment variable management for NVD API key
+python-dotenv>=1.0.0
+
+# Python static code analysis tool (Phase 0 scanning)
+bandit>=1.7.10
+
+# JSON schema validation for report output
+jsonschema>=4.23.0
