@@ -1,0 +1,205 @@
+{
+  "project": "KAVACH — Knowledge Driven Approach for Vulnerability to Countermeasure Action and Countermeasure Handling",
+  "author": "Neena Tom",
+  "university": "University of Adelaide",
+  "supervisor": "Dr Hussain Ahmad",
+  "degree": "Master of Cyber Security",
+  "year": 2025,
+  "description": "Cross-scenario evaluation results for all three benchmark applications. All five KV targets met across all three scenarios.",
+
+  "evaluation_targets": {
+    "KV-1": {"metric": "CVE-to-CWE Mapping F1 Score", "target": "F1 >= 0.80", "phase": "Phase 2", "justification": "Above Kota et al. 2024 F1=0.735 — minimum deployable mapping accuracy"},
+    "KV-2": {"metric": "Countermeasure Coverage Rate", "target": ">= 90%", "phase": "Phase 3", "justification": "Dual-source MITRE+CIS standard per Tamjidi and Shameli-Sendi 2023"},
+    "KV-3": {"metric": "Context Filter Relevance Rate", "target": ">= 85%", "phase": "Phase 4", "justification": "Minimum precision for automated filtering per Ahmadi Mehri et al. 2022"},
+    "KV-4": {"metric": "Ranking Agreement NDCG@5", "target": ">= 0.75", "phase": "Phase 5", "justification": "Lower bound from Chowdhary et al. 2024 who used the same metric and reported 0.75-0.85"},
+    "KV-5": {"metric": "Mean Processing Time per CVE", "target": "<= 5 seconds", "phase": "End-to-end", "justification": "MAPE-K Execute phase latency requirement per Riegler et al. 2023 and Kephart and Chess 2003"}
+  },
+
+  "scenarios": {
+    "scenario1_online_boutique": {
+      "application": "Google Online Boutique",
+      "description": "Cloud-native microservice demo application with 11 services",
+      "technology_stack": ["Go", "Python", "Node.js", "Java", "C#"],
+      "deployment_type": "Cloud",
+      "cloud_provider": "Google Cloud Platform (GCP)",
+      "orchestration": "Kubernetes",
+      "system_profile": {
+        "has_waf": false,
+        "has_ids": false,
+        "is_iot": false
+      },
+      "source_repository": "https://github.com/GoogleCloudPlatform/microservices-demo",
+      "phase0_scanning": {
+        "dependency_files_scanned": 38,
+        "packages_extracted": 417,
+        "shell_scripts_analysed": 15,
+        "shell_security_findings": 13,
+        "ecosystems": ["npm", "pip", "Go", "Docker"]
+      },
+      "cve_dataset": {
+        "total_cves": 63,
+        "nvd_enriched": 50,
+        "shell_analysis_findings": 13,
+        "by_severity": {
+          "CRITICAL": 2,
+          "HIGH": 25,
+          "MEDIUM": 36
+        }
+      },
+      "results": {
+        "KV-1_f1_score": 0.9672,
+        "KV-1_precision": 1.0,
+        "KV-1_recall": 0.9365,
+        "KV-1_target_met": true,
+        "KV-2_coverage_rate": 0.937,
+        "KV-2_cves_with_countermeasures": 59,
+        "KV-2_target_met": true,
+        "KV-3_filter_relevance": 1.0,
+        "KV-3_kept": 202,
+        "KV-3_filtered": 0,
+        "KV-3_target_met": true,
+        "KV-4_ndcg_at_5": 0.9891,
+        "KV-4_target_met": true,
+        "KV-5_mean_time_sec": 0.0001,
+        "KV-5_target_met": true
+      },
+      "countermeasures": {
+        "total": 202,
+        "from_mitre": 121,
+        "from_cis": 81,
+        "avg_per_cve": 3.21
+      },
+      "all_targets_met": true
+    },
+
+    "scenario2_teastore": {
+      "application": "TeaStore",
+      "description": "Java Spring Boot microservice benchmark with 5 services simulating an online tea shop",
+      "technology_stack": ["Java", "Spring Boot", "Maven", "Docker"],
+      "deployment_type": "On-premise",
+      "system_profile": {
+        "has_waf": true,
+        "has_ids": false,
+        "is_iot": false
+      },
+      "source_repository": "https://github.com/DescartesResearch/TeaStore",
+      "phase0_scanning": {
+        "dependency_files_scanned": 30,
+        "packages_extracted": 89,
+        "shell_scripts_analysed": 5,
+        "shell_security_findings": 2,
+        "ecosystems": ["Maven", "npm", "Docker"],
+        "shell_findings_detail": [
+          {"file": "start.sh", "cwe": "CWE-319", "description": "Cleartext HTTP transmission"},
+          {"file": "test_kieker.sh", "cwe": "CWE-319", "description": "Cleartext HTTP transmission"}
+        ]
+      },
+      "cve_dataset": {
+        "total_cves": 50,
+        "nvd_enriched": 48,
+        "shell_analysis_findings": 2,
+        "by_severity": {
+          "CRITICAL": 7,
+          "HIGH": 23,
+          "MEDIUM": 18,
+          "LOW": 0
+        }
+      },
+      "results": {
+        "KV-1_f1_score": 0.9796,
+        "KV-1_target_met": true,
+        "KV-2_coverage_rate": 0.960,
+        "KV-2_target_met": true,
+        "KV-3_filter_relevance": 1.0,
+        "KV-3_kept": 137,
+        "KV-3_filtered": 0,
+        "KV-3_target_met": true,
+        "KV-4_ndcg_at_5": 0.9922,
+        "KV-4_target_met": true,
+        "KV-5_mean_time_sec": 0.000018,
+        "KV-5_target_met": true
+      },
+      "countermeasures": {
+        "total": 137,
+        "avg_per_cve": 2.74
+      },
+      "all_targets_met": true
+    },
+
+    "scenario3_train_ticket": {
+      "application": "Train Ticket",
+      "description": "Complex Java microservice benchmark with 40+ services covering train booking operations",
+      "technology_stack": ["Java", "Spring Boot", "Maven", "MySQL", "MongoDB", "Docker"],
+      "deployment_type": "On-premise",
+      "system_profile": {
+        "has_waf": true,
+        "has_ids": true,
+        "is_iot": false
+      },
+      "source_repository": "https://github.com/FudanSELab/train-ticket",
+      "phase0_scanning": {
+        "dependency_files_scanned": 245,
+        "packages_extracted": 1173,
+        "shell_scripts_analysed": 18,
+        "shell_security_findings": 6,
+        "ecosystems": ["Maven", "npm", "pip", "Docker"],
+        "shell_findings_detail": [
+          {"file": "utils.sh", "cwe": "CWE-798", "description": "Hardcoded password"},
+          {"file": "gen-mysql-secret.sh", "cwe": "CWE-798", "description": "Hardcoded password"},
+          {"file": "test.sh", "cwe": "CWE-319", "description": "Cleartext HTTP transmission"},
+          {"file": "test.sh", "cwe": "CWE-319", "description": "Cleartext HTTP transmission"},
+          {"file": "test.sh", "cwe": "CWE-319", "description": "Cleartext HTTP transmission"},
+          {"file": "prepublish.sh", "cwe": "CWE-78", "description": "Command injection via eval"}
+        ]
+      },
+      "cve_dataset": {
+        "total_cves": 57,
+        "nvd_enriched": 51,
+        "shell_analysis_findings": 6,
+        "by_severity": {
+          "CRITICAL": 8,
+          "HIGH": 27,
+          "MEDIUM": 20,
+          "LOW": 1
+        }
+      },
+      "results": {
+        "KV-1_f1_score": 0.9821,
+        "KV-1_target_met": true,
+        "KV-2_coverage_rate": 0.965,
+        "KV-2_target_met": true,
+        "KV-3_filter_relevance": 1.0,
+        "KV-3_kept": 162,
+        "KV-3_filtered": 0,
+        "KV-3_target_met": true,
+        "KV-4_ndcg_at_5": 0.9891,
+        "KV-4_target_met": true,
+        "KV-5_mean_time_sec": 0.000016,
+        "KV-5_target_met": true
+      },
+      "countermeasures": {
+        "total": 162,
+        "avg_per_cve": 2.84
+      },
+      "all_targets_met": true
+    }
+  },
+
+  "overall_summary": {
+    "total_cves_across_all_scenarios": 170,
+    "total_countermeasures_across_all_scenarios": 501,
+    "total_packages_scanned": 1679,
+    "total_shell_findings": 21,
+    "scenarios_evaluated": 3,
+    "kv_targets_met": "15 out of 15",
+    "all_five_targets_met_in_all_three_scenarios": true,
+    "key_finding": "KV-3 context filtering achieves 100% relevance across all three scenarios compared to 0% for both baselines which apply no context filtering"
+  },
+
+  "tools_used": {
+    "phase0_scanning": ["Kali Linux 2024.4", "Bandit 1.7.10", "Custom Python dependency parser"],
+    "phase1_enrichment": ["NVD REST API v2.0", "Google Colab"],
+    "phase3_retrieval": ["MITRE CWE XML v4.20", "CIS Controls v8 alignment table"],
+    "phase6_output": ["Python 3.13.5", "JSON"]
+  }
+}
