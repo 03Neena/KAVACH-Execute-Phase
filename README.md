@@ -11,7 +11,7 @@
 | **University** | University of Adelaide |
 | **Supervisor** | Dr Hussain Ahmad |
 | **Project** | Research Project Part B |
-| **Year** | 2025 |
+| **Year** | 2026 |
 
 ---
 
@@ -380,3 +380,137 @@ This repository contains the implementation submitted as part of the Master of C
 ---
 
 *KAVACH — closing the gap between knowing what is vulnerable and knowing exactly what to do about it.*
+---
+
+## Complete Beginner Guide — How to Run KAVACH Step by Step
+
+If you are not familiar with Python or programming, follow these steps exactly.
+
+### What You Need Before Starting
+
+- A computer with internet access
+- Python installed — download free from https://www.python.org/downloads/ and choose version 3.9 or higher
+- A free Google account for running the Colab notebook
+- A free NVD API key — takes 2 minutes to get, instructions below
+
+---
+
+### Step 1 — Get Your Free NVD API Key
+
+1. Go to https://nvd.nist.gov/developers/request-an-api-key
+2. Enter your name and email address and submit
+3. Check your email inbox — your key arrives within a few minutes
+4. Copy the key and save it somewhere — you will need it in Step 4
+
+---
+
+### Step 2 — Download This Repository
+
+1. Click the green **Code** button at the top of this page
+2. Click **Download ZIP**
+3. Unzip the downloaded folder on your computer
+
+---
+
+### Step 3 — Install Required Python Libraries
+
+Open a terminal or command prompt and run:
+
+```bash
+pip install requests pandas python-dotenv bandit
+```
+
+Wait for the installation to finish before moving on.
+
+---
+
+### Step 4 — Phase 0: Scan the Source Code (Kali Linux)
+
+First clone one of the three benchmark applications:
+
+```bash
+# Option A — Online Boutique
+git clone https://github.com/GoogleCloudPlatform/microservices-demo.git
+
+# Option B — TeaStore
+git clone https://github.com/DescartesResearch/TeaStore.git
+
+# Option C — Train Ticket
+git clone https://github.com/FudanSELab/train-ticket.git
+```
+
+Then run the scanner for your chosen application:
+
+```bash
+python3 phase0/dependency_parser.py
+```
+
+This scans all code files and extracts every software package the application uses.
+
+---
+
+### Step 5 — Phase 1: NVD Enrichment (Google Colab)
+
+Phase 1 runs in Google Colab because it needs internet access to query the NVD API.
+
+1. Open the file `phase1/KAVACH_Part_B_Impl.ipynb` in this repository
+2. Click **Open in Colab** at the top of the file
+3. In Colab, go to **Runtime → Run all**
+4. When prompted, enter your NVD API key from Step 1
+5. Wait for all cells to finish running
+6. Download the output JSON files to your computer
+
+This step queries the National Vulnerability Database for every package found in Phase 0 and retrieves real CVE records with CVSS severity scores.
+
+---
+
+### Step 6 — Run the Full Pipeline (Phases 2 to 6)
+
+```bash
+# For Online Boutique
+python3 pipeline/kavach_pipeline.py --scenario online_boutique
+
+# For TeaStore
+python3 pipeline/kavach_pipeline.py --scenario teastore
+
+# For Train Ticket
+python3 pipeline/kavach_pipeline.py --scenario train_ticket
+```
+
+When it finishes you will see a summary 
+
+
+---
+
+### Step 7 — Read Your Results
+
+All output files are saved in the `results/` folder. The most important file is `phase6_reports.json` which contains a full ranked list of recommended fixes for every vulnerability found. Open it with any text editor.
+
+---
+
+### What Each Phase Does in Plain English
+
+| Phase | What It Does |
+|-------|-------------|
+| Phase 0 | Scans the application source code to find all software packages being used |
+| Phase 1 | Looks up each package in the National Vulnerability Database to find known security problems |
+| Phase 2 | Identifies the type of weakness behind each security problem |
+| Phase 3 | Retrieves specific fix recommendations from MITRE and CIS — the two leading security authorities |
+| Phase 4 | Removes any recommendations that cannot work in your specific environment |
+| Phase 5 | Ranks remaining recommendations from most to least effective using a weighted score |
+| Phase 6 | Produces a clear report telling you exactly what to fix and in what order |
+
+---
+
+### Troubleshooting
+
+| Problem | Solution |
+|---------|---------|
+| `python3: command not found` | Install Python from https://www.python.org/downloads/ |
+| `pip: command not found` | Try `python3 -m pip install requests pandas python-dotenv bandit` |
+| `ModuleNotFoundError` | Run the pip install command again from Step 3 |
+| NVD API returns empty results | Check your API key has no extra spaces around it |
+| File not found error | Make sure you are running commands from inside the KAVACH-Execute-Phase folder |
+
+---
+
